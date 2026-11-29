@@ -1,7 +1,7 @@
 package com.meta.instagram.reel.dto;
 
 public record ReelResponse(
-        String userName,
+        long userId,
         String reelCaption,
         String reelURL,
         Long likesCount
