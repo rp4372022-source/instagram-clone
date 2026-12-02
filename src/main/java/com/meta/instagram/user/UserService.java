@@ -4,8 +4,6 @@ import com.meta.instagram.exception.UserException;
 import com.meta.instagram.user.dto.UserProfileResponse;
 import com.meta.instagram.user.dto.UserRegisterRequest;
 import com.meta.instagram.user.exception.UserNotFoundException;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,48 +16,29 @@ public class UserService {
         this.userRepo = userRepo;
     }
 
-    public void add(UserRegisterRequest userRegisterRequest){
+    public UserProfileResponse add(UserRegisterRequest userRegisterRequest){
         //check if username already exist
         boolean isAnyOne = userRepo.existsByUserName(userRegisterRequest.userName());
         if(isAnyOne){
             throw new UserException("Username already exists with name : "+userRegisterRequest.userName());
         }
 
-        User user = new User(
-                userRegisterRequest.userName(),
-                userRegisterRequest.userPassword(),
-                0L,
-                0L,
-                userRegisterRequest.bio()
-        );
-
         //add user
-        userRepo.save(user);
+        User user = userRepo.save(toUser(userRegisterRequest));
+
+        return toUserProfileResponse(user);
     }
 
     public UserProfileResponse get(Long id){
-        User user = userRepo.findByUserId(id).orElseThrow(
+        User user = userRepo.findById(id).orElseThrow(
                 () -> new UserNotFoundException("No user exist with id : "+id)
         );
-        // if bio is empty
-        return new UserProfileResponse(
-                user.getUserId(),
-                user.getUserName(),
-                (user.getBio().isEmpty()) ? "" : user.getBio(),//checks if user left field empty
-                user.getFollowingCount(),
-                user.getFollowersCount()
-        );
+        return toUserProfileResponse(user);
     }
 
     public List<UserProfileResponse> getAll() {
-        return userRepo.findAll().stream().
-                map(u -> new UserProfileResponse(
-                        u.getUserId(),
-                        u.getUserName(),
-                        u.getBio(),
-                        u.getFollowingCount(),
-                        u.getFollowersCount()
-                ))
+        return userRepo.findAll().stream()
+                .map(this::toUserProfileResponse)
                 .toList();
     }
 
@@ -70,7 +49,28 @@ public class UserService {
     }
 
     public User getUserByUserId(long id) {
-        return userRepo.findByUserId(id).orElseThrow( //orElse only work on Optional
+        return userRepo.findById(id).orElseThrow( //orElse only work on Optional
                 () -> new UserException("No user found with id "+ id));
+    }
+
+    //helper methods to map
+    public User toUser(UserRegisterRequest userRegisterRequest){
+        return new User(
+                userRegisterRequest.userName(),
+                userRegisterRequest.userPassword(),
+                0L,
+                0L,
+                userRegisterRequest.bio()
+        );
+    }
+
+    public UserProfileResponse toUserProfileResponse(User user){
+        return new UserProfileResponse(
+                user.getUserId(),
+                user.getUserName(),
+                user.getBio().isEmpty() ? "" : user.getBio(),
+                user.getFollowingCount(),
+                user.getFollowersCount()
+        );
     }
 }
