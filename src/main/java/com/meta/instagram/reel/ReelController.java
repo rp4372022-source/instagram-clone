@@ -18,7 +18,7 @@ public class ReelController {
 
     @PostMapping("/add")
     public ResponseEntity<ReelResponse> add(@Valid @RequestBody AddNewReelRequest reelRequest){
-        ReelResponse createdReel = reelService.addNewReel(reelRequest);
+        ReelResponse createdReel = reelService.add(reelRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdReel);
     }
 

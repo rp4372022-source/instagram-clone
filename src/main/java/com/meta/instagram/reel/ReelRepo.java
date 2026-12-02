@@ -5,7 +5,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ReelRepo extends JpaRepository<Reel, Long> {
-    Reel findByReelId(long id);
-
-    Reel deleteByReelId(long id);
 }

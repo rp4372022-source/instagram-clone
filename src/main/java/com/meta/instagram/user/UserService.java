@@ -4,6 +4,8 @@ import com.meta.instagram.exception.UserException;
 import com.meta.instagram.user.dto.UserProfileResponse;
 import com.meta.instagram.user.dto.UserRegisterRequest;
 import com.meta.instagram.user.exception.UserNotFoundException;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -48,9 +50,11 @@ public class UserService {
                 () -> new UserException("No user found with name "+ userName));
     }
 
-    public User getUserByUserId(long id) {
-        return userRepo.findById(id).orElseThrow( //orElse only work on Optional
-                () -> new UserException("No user found with id "+ id));
+    public User getReferenceById(long id) {
+        if(!userRepo.existsById(id)){
+            throw new UserNotFoundException("User not exist with id : "+id);
+        }
+        return userRepo.getReferenceById(id);
     }
 
     //helper methods to map
@@ -72,5 +76,11 @@ public class UserService {
                 user.getFollowingCount(),
                 user.getFollowersCount()
         );
+    }
+
+    public void verify(long id) {
+        if(!userRepo.existsById(id)){
+            throw new UserNotFoundException("No user found with id :"+id);
+        };
     }
 }

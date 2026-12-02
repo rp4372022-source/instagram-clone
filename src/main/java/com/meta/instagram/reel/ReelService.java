@@ -1,11 +1,14 @@
 package com.meta.instagram.reel;
 
+import com.meta.instagram.media.MediaService;
 import com.meta.instagram.reel.dto.AddNewReelRequest;
 import com.meta.instagram.reel.dto.ReelResponse;
 import com.meta.instagram.user.User;
 import com.meta.instagram.user.UserService;
+import org.springframework.data.jpa.domain.AbstractAuditable_;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,52 +16,64 @@ import java.util.UUID;
 public class ReelService {
     private final ReelRepo reelRepo;
     private final UserService userService;
+    private final MediaService mediaService;
 
-    ReelService(ReelRepo reelRepo,UserService userService){
+    ReelService(ReelRepo reelRepo, UserService userService, MediaService mediaService){
         this.reelRepo = reelRepo;
         this.userService = userService;
+        this.mediaService = mediaService;
     }
 
     //CRUD
-    public ReelResponse addNewReel(AddNewReelRequest newReelRequest){
-        User user = userService.getUserByUserId(newReelRequest.userId());
+    public ReelResponse add(AddNewReelRequest newReelRequest){
+        //verify user
+        userService.verify(newReelRequest.userId());
 
-        String uuid = UUID.randomUUID().toString();
+        User user = userService.getReferenceById(newReelRequest.userId());
 
-        String storage = "D/projects/media";
-        StringBuilder url = new StringBuilder();
-        url.append(storage);
-        StringBuilder tempPath = new StringBuilder();
-        tempPath.append(storage)
-                .append("/")
-                .append(user.getUserId())
-                .append("/")
-                .append(uuid)
-                .append(".mp4");
-        url.append(tempPath);
+        String path = mediaService.buildPath(user.getUserId());
+
         //creating and saving reel
         Reel reel = new Reel(
                 user,
                 newReelRequest.caption(),
-                url.toString(),
+                path,
                 0L
         );
 
         //returning reel response
         Reel createdReel = reelRepo.save(reel);
-        return new ReelResponse(newReelRequest.userId(), createdReel.getReelCaption(), createdReel.getReelURL(), createdReel.getLikesCount());
+        return toReelResponse(createdReel);
     }
     public void updateReel(Reel reel){
         reelRepo.save(reel);//same cuz it checks anyway
     }
     public Reel getReel(long id){
-        return reelRepo.findByReelId(id);
+        return reelRepo.findById(id).orElseThrow(
+                () -> new ReelNotFoundException("No reel found with id :"+id)
+        );
     }
     public Reel deleteReel(long id){
-        return reelRepo.deleteByReelId(id);
+        return reelRepo.deleteById(id);
     }
 
     public List<Reel> getAllReels() {
         return reelRepo.findAll();
+    }
+
+//    public Reel ToReel(AddNewReelRequest reelRequest,String url){
+//        return new Reel(
+//                reelRequest.caption(),
+//                reelRequest.userId(),
+//                url
+//        );
+//    }
+    public ReelResponse toReelResponse(Reel reel){
+        return new ReelResponse(
+                reel.getReelId(),
+                reel.getReelCaption(),
+                reel.getReelURL(),
+                reel.getLikesCount()
+        );
     }
 }
