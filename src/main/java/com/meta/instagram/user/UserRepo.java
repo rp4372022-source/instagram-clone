@@ -9,7 +9,5 @@ import java.util.Optional;
 public interface UserRepo extends JpaRepository<User, Long> {
     Optional<User> findByUserName(String name); //making optional allows orElseThrow in service and prevents null pointer exception
 
-    Optional<User> findByUserId(long id);
-
     boolean existsByUserName(String userName);
 }
