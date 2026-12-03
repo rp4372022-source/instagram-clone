@@ -39,13 +39,15 @@ public class ReelService {
         return toReelResponse(createdReel);
     }
 
-    public void updateReel(UpdateReelRequest request){
+    public ReelResponse updateReel(UpdateReelRequest request){
         //verifying user
         userService.verify(request.userId());
         Reel reel = reelRepo.findById(request.reelId()).orElseThrow(
                 () -> new ReelNotFoundException("No reel found with id : "+request.reelId())
         );
-        reelRepo.save(reel);//same cuz it checks anyway
+        reel = reelRepo.save(reel);//same cuz it checks anyway
+
+        return toReelResponse(reel);
     }
 
     public ReelResponse getReel(long id){

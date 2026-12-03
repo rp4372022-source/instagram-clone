@@ -2,6 +2,7 @@ package com.meta.instagram.feed;
 
 import com.meta.instagram.reel.Reel;
 import com.meta.instagram.reel.ReelService;
+import com.meta.instagram.reel.dto.ReelResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public class FeedService {
         this.reelService = reelService;
     }
 
-    public List<Reel> generateFeed(){
+    public List<ReelResponse> generateFeed(){
         return reelService.getAllReels();
     }
 }
