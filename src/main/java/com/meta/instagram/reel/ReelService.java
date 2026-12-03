@@ -5,12 +5,10 @@ import com.meta.instagram.reel.dto.AddNewReelRequest;
 import com.meta.instagram.reel.dto.ReelResponse;
 import com.meta.instagram.user.User;
 import com.meta.instagram.user.UserService;
-import org.springframework.data.jpa.domain.AbstractAuditable_;
+
 import org.springframework.stereotype.Service;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class ReelService {
@@ -40,7 +38,8 @@ public class ReelService {
         return toReelResponse(createdReel);
     }
 
-    public void updateReel(Reel reel){
+    public void updateReel(AddNewReelRequest reelRequest){
+        Reel reel = reelRepo.findById(reelRequest.i)
         reelRepo.save(reel);//same cuz it checks anyway
     }
 
