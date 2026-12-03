@@ -28,48 +28,53 @@ public class ReelService {
     public ReelResponse add(AddNewReelRequest newReelRequest){
         //verify user
         userService.verify(newReelRequest.userId());
-
+        // getting lightweight proxy
         User user = userService.getReferenceById(newReelRequest.userId());
-
+        //generating path
         String path = mediaService.buildPath(user.getUserId());
-
         //creating and saving reel
-        Reel reel = new Reel(
-                user,
-                newReelRequest.caption(),
-                path,
-                0L
-        );
+        Reel reel = toReel(user, newReelRequest,path);
 
-        //returning reel response
+        // saving and returning reel response
         Reel createdReel = reelRepo.save(reel);
         return toReelResponse(createdReel);
     }
+
     public void updateReel(Reel reel){
         reelRepo.save(reel);//same cuz it checks anyway
     }
+
     public Reel getReel(long id){
         return reelRepo.findById(id).orElseThrow(
                 () -> new ReelNotFoundException("No reel found with id :"+id)
         );
     }
-    public Reel deleteReel(long id){
-        return reelRepo.deleteById(id);
+
+    public ReelResponse deleteReel(long id){
+        Reel reel = reelRepo.findById(id).orElseThrow(
+                () -> new ReelNotFoundException("No reel found with id : "+id)
+        );
+        reelRepo.deleteById(id);
+        return toReelResponse(reel);
     }
 
     public List<Reel> getAllReels() {
         return reelRepo.findAll();
     }
 
-//    public Reel ToReel(AddNewReelRequest reelRequest,String url){
-//        return new Reel(
-//                reelRequest.caption(),
-//                reelRequest.userId(),
-//                url
-//        );
-//    }
+    // helper methods
+    public Reel toReel(User user, AddNewReelRequest reelRequest,String url){
+        return new Reel(
+                user,
+                reelRequest.caption() == null ? "": reelRequest.caption(),
+                url,
+                0L
+        );
+    }
+
     public ReelResponse toReelResponse(Reel reel){
         return new ReelResponse(
+                reel.getUser().getUserId(),
                 reel.getReelId(),
                 reel.getReelCaption(),
                 reel.getReelURL(),
