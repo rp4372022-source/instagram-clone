@@ -3,6 +3,7 @@ package com.meta.instagram.reel;
 import com.meta.instagram.media.MediaService;
 import com.meta.instagram.reel.dto.AddNewReelRequest;
 import com.meta.instagram.reel.dto.ReelResponse;
+import com.meta.instagram.reel.dto.UpdateReelRequest;
 import com.meta.instagram.user.User;
 import com.meta.instagram.user.UserService;
 
@@ -38,15 +39,21 @@ public class ReelService {
         return toReelResponse(createdReel);
     }
 
-    public void updateReel(AddNewReelRequest reelRequest){
-        Reel reel = reelRepo.findById(reelRequest.i)
+    public void updateReel(UpdateReelRequest request){
+        //verifying user
+        userService.verify(request.userId());
+        Reel reel = reelRepo.findById(request.reelId()).orElseThrow(
+                () -> new ReelNotFoundException("No reel found with id : "+request.reelId())
+        );
         reelRepo.save(reel);//same cuz it checks anyway
     }
 
-    public Reel getReel(long id){
-        return reelRepo.findById(id).orElseThrow(
+    public ReelResponse getReel(long id){
+        Reel reel =  reelRepo.findById(id).orElseThrow(
                 () -> new ReelNotFoundException("No reel found with id :"+id)
         );
+
+        return toReelResponse(reel);
     }
 
     public ReelResponse deleteReel(long id){
@@ -57,8 +64,11 @@ public class ReelService {
         return toReelResponse(reel);
     }
 
-    public List<Reel> getAllReels() {
-        return reelRepo.findAll();
+    public List<ReelResponse> getAllReels() {
+
+        return reelRepo.findAll().stream()
+                .map(this::toReelResponse)
+                .toList();
     }
 
     // helper methods
