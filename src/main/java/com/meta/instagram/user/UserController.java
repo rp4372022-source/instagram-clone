@@ -23,32 +23,17 @@ public class UserController {
 
     @PostMapping("/add")
     public ResponseEntity<HttpStatus> addUser(@Valid @RequestBody UserRegisterRequest userRegisterRequest){
-        try{
-            userService.add(userRegisterRequest);
-            return new ResponseEntity<>(HttpStatus.CREATED);
-        } catch (Exception e){
-            e.printStackTrace();
-        }
-        return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        userService.add(userRegisterRequest);
+        return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
     @GetMapping("/get/{id}")
     public ResponseEntity<UserProfileResponse> get(@NotNull @Positive @PathVariable long id){
-        try{
-            return new ResponseEntity<>(userService.get(id), HttpStatus.OK);
-        } catch (Exception e){
-            e.printStackTrace();
-        }
-        return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(userService.get(id), HttpStatus.OK);
     }
 
     @GetMapping("/getallusers")
     public ResponseEntity<List<UserProfileResponse>> getAllUserProfiles(){
-        try{
-            return new ResponseEntity<>(userService.getAll(), HttpStatus.OK);
-        } catch (Exception e){
-            e.printStackTrace();
-        }
-        return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(userService.getAll(), HttpStatus.OK);
     }
 }
