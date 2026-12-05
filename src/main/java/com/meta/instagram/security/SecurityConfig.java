@@ -15,7 +15,10 @@ public class SecurityConfig {
         // builder pattern
         return httpSecurity
                 .csrf(customizer -> customizer.disable())
-                .authorizeHttpRequests(request -> request.anyRequest().authenticated())
+                .authorizeHttpRequests(
+                        request -> request.
+                                anyRequest().authenticated()
+                )
                 .formLogin(Customizer.withDefaults()) //default login
                 .httpBasic(Customizer.withDefaults()) //for postman
                 .build();
