@@ -106,10 +106,14 @@ public class UserService {
         );
 
         //verify password
-        if(!request.userPassword().equals(user.getUserPassword())){
-            throw new InvalidUserPasswordException("Invalid password for username : "+request.userName());
-        }
+//        String password = passwordEncoder.encode(request.userPassword());
+//        if(!password.equals(user.getUserPassword())) {
+//            throw new InvalidUserPasswordException("Invalid password for username : " + request.userName()+" "+user.getUserPassword()+" "+password);
+//        }
 
+        if(!passwordEncoder.matches(request.userPassword(), user.getUserPassword())){
+            throw new InvalidUserPasswordException("Invalid password for username : " + request.userName()+" "+user.getUserPassword());
+        }
         return toUserProfileResponse(user);
     }
 }

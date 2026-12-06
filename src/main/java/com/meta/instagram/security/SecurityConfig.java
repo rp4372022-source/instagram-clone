@@ -9,6 +9,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -31,14 +32,17 @@ public class SecurityConfig {
         return httpSecurity
                 .csrf(customizer -> customizer.disable())
                 .authorizeHttpRequests(
-                        request -> request.
-                                anyRequest().authenticated()
+                        request -> request
+                                .requestMatchers("/user/login","/user/register")
+                                .permitAll()
+                                .anyRequest()
+                                .authenticated()
                 )
                 .formLogin(Customizer.withDefaults()) //default login
                 .httpBasic(Customizer.withDefaults()) //for postman
-//                .sessionManagement(session
-//                        -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-//                ) // to make session creation policy stateless
+                .sessionManagement(session
+                        -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                ) // to make session creation policy stateless
                 .build();
     }
 
