@@ -1,6 +1,8 @@
 package com.meta.instagram.security;
 
 import com.meta.instagram.user.AppUserDetailService;
+import com.meta.instagram.user.JWTService;
+import com.meta.instagram.user.JwtFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,10 +19,14 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration //to tell spring boot it is config file
 @EnableWebSecurity //to tell use my custom flow of filter chain
 public class SecurityConfig {
+
+    @Autowired
+    private JwtFilter jwtFilter;
 
     private UserDetailsService userDetailsService;// spring security by default provide it, for our own we created the AppUserDetailsService
 
@@ -29,7 +35,7 @@ public class SecurityConfig {
     }
 
     @Bean //return the obj of filter chain
-    public SecurityFilterChain securityFilterChain (HttpSecurity httpSecurity){
+    public SecurityFilterChain securityFilterChain (HttpSecurity httpSecurity, JWTService jWTService){
         // builder pattern
         return httpSecurity
                 .csrf(customizer -> customizer.disable())
@@ -45,6 +51,7 @@ public class SecurityConfig {
                 .sessionManagement(session
                         -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 ) // to make session creation policy stateless
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
