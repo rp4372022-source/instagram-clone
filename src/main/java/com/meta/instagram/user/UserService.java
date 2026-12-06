@@ -5,17 +5,19 @@ import com.meta.instagram.user.dto.UserLoginRequest;
 import com.meta.instagram.user.dto.UserProfileResponse;
 import com.meta.instagram.user.dto.UserRegisterRequest;
 import com.meta.instagram.user.exception.InvalidUserPasswordException;
+import com.meta.instagram.user.exception.UserAlreadyExistsException;
 import com.meta.instagram.user.exception.UserNotFoundException;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 public class UserService {
 
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
     private final UserRepo userRepo;
     public UserService(UserRepo userRepo){
         this.userRepo = userRepo;
@@ -62,9 +64,12 @@ public class UserService {
 
     //helper methods to map
     public User toUser(UserRegisterRequest userRegisterRequest){
+        String encryptedPassword = passwordEncoder.encode(
+                userRegisterRequest.userPassword()
+        );
         return new User(
                 userRegisterRequest.userName(),
-                userRegisterRequest.userPassword(),
+                encryptedPassword, // now password is hashed
                 0L,
                 0L,
                 userRegisterRequest.bio()
@@ -86,8 +91,16 @@ public class UserService {
             throw new UserNotFoundException("No user found with id :"+id);
         };
     }
+    @Transactional //This wraps the entire method in a single transaction, ensuring that if anything fails—even response mapping—the database insert is rolled back.
+    public UserProfileResponse register(UserRegisterRequest request){
+        if(userRepo.existsByUserName(request.userName())){
+            throw new UserAlreadyExistsException("User already exist with user name "+request.userName());
+        }
+        User user = toUser(request);
 
-    public UserProfileResponse login(@Valid UserLoginRequest request) {
+        return toUserProfileResponse(userRepo.save(user));
+    }
+    public UserProfileResponse login(UserLoginRequest request) {
         User user = userRepo.findByUserName(request.userName()).orElseThrow(
                 () -> new UserNotFoundException("No user found with user name : "+request.userName())
         );
