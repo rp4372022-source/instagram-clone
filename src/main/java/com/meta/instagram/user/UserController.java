@@ -1,5 +1,6 @@
 package com.meta.instagram.user;
 
+import com.meta.instagram.user.dto.UserLoginRequest;
 import com.meta.instagram.user.dto.UserProfileResponse;
 import com.meta.instagram.user.dto.UserRegisterRequest;
 import jakarta.validation.Valid;
@@ -35,5 +36,11 @@ public class UserController {
     @GetMapping("/getallusers")
     public ResponseEntity<List<UserProfileResponse>> getAllUserProfiles(){
         return new ResponseEntity<>(userService.getAll(), HttpStatus.OK);
+    }
+
+    //for login
+    @PostMapping("/login")
+    public ResponseEntity<UserProfileResponse> login(@Valid @RequestBody UserLoginRequest request){
+        return ResponseEntity.status(HttpStatus.OK).body(userService.login(request));
     }
 }

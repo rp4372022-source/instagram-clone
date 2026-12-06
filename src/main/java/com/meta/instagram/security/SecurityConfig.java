@@ -19,7 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Autowired
-    private UserDetailsService userDetailsService;
+    private UserDetailsService userDetailsService;// spring security by default provide it, for our own we created the AppUserDetailsService
 
     public SecurityConfig(AppUserDetailService userDetailsService){
         this.userDetailsService = userDetailsService;

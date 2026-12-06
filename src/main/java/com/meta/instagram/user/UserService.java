@@ -1,9 +1,12 @@
 package com.meta.instagram.user;
 
 import com.meta.instagram.exception.UserException;
+import com.meta.instagram.user.dto.UserLoginRequest;
 import com.meta.instagram.user.dto.UserProfileResponse;
 import com.meta.instagram.user.dto.UserRegisterRequest;
+import com.meta.instagram.user.exception.InvalidUserPasswordException;
 import com.meta.instagram.user.exception.UserNotFoundException;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
@@ -82,5 +85,18 @@ public class UserService {
         if(!userRepo.existsById(id)){
             throw new UserNotFoundException("No user found with id :"+id);
         };
+    }
+
+    public UserProfileResponse login(@Valid UserLoginRequest request) {
+        User user = userRepo.findByUserName(request.userName()).orElseThrow(
+                () -> new UserNotFoundException("No user found with user name : "+request.userName())
+        );
+
+        //verify password
+        if(!request.userPassword().equals(user.getUserPassword())){
+            throw new InvalidUserPasswordException("Invalid password for username : "+request.userName());
+        }
+
+        return toUserProfileResponse(user);
     }
 }
