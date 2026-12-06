@@ -8,6 +8,10 @@ import com.meta.instagram.user.exception.InvalidUserPasswordException;
 import com.meta.instagram.user.exception.UserAlreadyExistsException;
 import com.meta.instagram.user.exception.UserNotFoundException;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +21,16 @@ import java.util.List;
 @Service
 public class UserService {
 
+    @Autowired
+    private JWTService jwtService;
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
     private final UserRepo userRepo;
-    public UserService(UserRepo userRepo){
+    private final AuthenticationManager authenticationManager;
+
+    public UserService(UserRepo userRepo,AuthenticationManager authenticationManager){
         this.userRepo = userRepo;
+        this.authenticationManager = authenticationManager;
     }
 
     public UserProfileResponse add(UserRegisterRequest userRegisterRequest){
@@ -100,20 +110,26 @@ public class UserService {
 
         return toUserProfileResponse(userRepo.save(user));
     }
-    public UserProfileResponse login(UserLoginRequest request) {
-        User user = userRepo.findByUserName(request.userName()).orElseThrow(
-                () -> new UserNotFoundException("No user found with user name : "+request.userName())
+    public String login(UserLoginRequest request) {
+//        User user = userRepo.findByUserName(request.userName()).orElseThrow(
+//                () -> new UserNotFoundException("No user found with user name : "+request.userName())
+//        );
+//
+//        if(!passwordEncoder.matches(request.userPassword(), user.getUserPassword())){
+//            throw new InvalidUserPasswordException("Invalid password for username : " + request.userName()+" "+user.getUserPassword());
+//        }
+//        return toUserProfileResponse(user);
+        Authentication auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.userName(),
+                        request.userPassword()
+                )
         );
 
-        //verify password
-//        String password = passwordEncoder.encode(request.userPassword());
-//        if(!password.equals(user.getUserPassword())) {
-//            throw new InvalidUserPasswordException("Invalid password for username : " + request.userName()+" "+user.getUserPassword()+" "+password);
-//        }
-
-        if(!passwordEncoder.matches(request.userPassword(), user.getUserPassword())){
-            throw new InvalidUserPasswordException("Invalid password for username : " + request.userName()+" "+user.getUserPassword());
+        //now the token generation part
+        if(!auth.isAuthenticated()) {
+//            throw new exception
         }
-        return toUserProfileResponse(user);
+        return jwtService.generateToken(request.userName());
     }
 }

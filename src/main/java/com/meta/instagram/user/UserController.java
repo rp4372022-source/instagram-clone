@@ -40,8 +40,10 @@ public class UserController {
 
     //for login
     @PostMapping("/login")
-    public ResponseEntity<UserProfileResponse> login(@Valid @RequestBody UserLoginRequest request){
+//    public ResponseEntity<UserProfileResponse> login(@Valid @RequestBody UserLoginRequest request){
+    public ResponseEntity<String> login(@Valid @RequestBody UserLoginRequest request){
         return ResponseEntity.status(HttpStatus.OK).body(userService.login(request));
+
     }
 
     //for login
