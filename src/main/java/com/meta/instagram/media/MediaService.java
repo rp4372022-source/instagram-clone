@@ -6,10 +6,9 @@ import java.util.UUID;
 
 @Service
 public class MediaService {
-    private static final String storage = "D:/storage/media";
     public String buildPath(Long userId){
         String uuid = UUID.randomUUID().toString();
 
-        return storage + "/" + userId + "/" + uuid + ".mp4";
+        return userId+"/"+uuid+".mp4";
     }
 }
