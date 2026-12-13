@@ -72,6 +72,10 @@ public class UserService {
         return userRepo.getReferenceById(id);
     }
 
+    public void updateUserByEntity(User user){
+        userRepo.save(user);
+    }
+
     //helper methods to map
     public User toUser(UserRegisterRequest userRegisterRequest){
         String encryptedPassword = passwordEncoder.encode(
@@ -131,5 +135,11 @@ public class UserService {
 //            throw new exception
         }
         return jwtService.generateToken(request.userName());
+    }
+
+    //for follow service
+    public User getUserById(Long id){
+        return userRepo.findById(id)
+                .orElseThrow( () -> new UserNotFoundException("No user found with id : "+id));
     }
 }
