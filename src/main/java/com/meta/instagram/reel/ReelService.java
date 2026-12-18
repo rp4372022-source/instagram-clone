@@ -7,6 +7,7 @@ import com.meta.instagram.reel.dto.UpdateReelRequest;
 import com.meta.instagram.user.User;
 import com.meta.instagram.user.UserService;
 
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -91,5 +92,9 @@ public class ReelService {
                 reel.getReelURL(),
                 reel.getLikesCount()
         );
+    }
+
+    public Reel getEntityById(Long id) {
+        return reelRepo.findById(id).orElseThrow( () -> new ReelNotFoundException("No reel found with id : "+id));
     }
 }
