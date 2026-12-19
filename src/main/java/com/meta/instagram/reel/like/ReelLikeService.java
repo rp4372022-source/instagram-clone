@@ -31,10 +31,10 @@ public class ReelLikeService {
     public void DecrementLikesCount(LikeRequest request){
         Reel reel = reelService.getEntityById(request.reelId());
         if(!repo.existsByReel_reelIdAndUser_userId(request.reelId(), request.likedByUserId())){
-            throw new AlreadyNotLikedException("Already not liked the reel with user id : "+ reel.getUser().getUserId());
+            throw new AlreadyNotLikedException("Already not liked the reel with user id : "+ request.likedByUserId());
         }
         reel.setLikesCount(reel.getLikesCount()-1);
 
-        repo.delete(new ReelLike(reel, userService.getUserById(request.reelId())));
+        repo.delete(new ReelLike(reel, userService.getUserById(request.likedByUserId())));
     }
 }
