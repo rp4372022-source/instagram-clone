@@ -1,7 +1,6 @@
 package com.meta.instagram.reel.like;
 
 import com.meta.instagram.reel.Reel;
-import com.meta.instagram.reel.ReelRepo;
 import com.meta.instagram.reel.ReelService;
 import com.meta.instagram.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -21,17 +20,17 @@ public class ReelLikeService {
 
         Reel reel = reelService.getEntityById(request.reelId());
         // check if user has liked the reel
-        if(repo.existsByReel_idANDUser_id(request.reelId(), request.likedByUserId())){
+        if(repo.existsByReel_reelIdAndUser_userId(request.reelId(), request.likedByUserId())){
             throw new AlreadyLikedException("Already liked the reel with user id : "+ reel.getUser().getUserId());
         }
         reel.setLikesCount(reel.getLikesCount()+1);
 
-        repo.save(new ReelLike(reel, reel.getUser()));
+        repo.save(new ReelLike(reel, userService.getUserById(request.likedByUserId())));
     }
 
     public void DecrementLikesCount(LikeRequest request){
         Reel reel = reelService.getEntityById(request.reelId());
-        if(!repo.existsByReel_idANDUser_id(request.reelId(), request.likedByUserId())){
+        if(!repo.existsByReel_reelIdAndUser_userId(request.reelId(), request.likedByUserId())){
             throw new AlreadyNotLikedException("Already not liked the reel with user id : "+ reel.getUser().getUserId());
         }
         reel.setLikesCount(reel.getLikesCount()-1);

@@ -3,6 +3,8 @@ package com.meta.instagram.reel;
 import com.meta.instagram.reel.dto.AddNewReelRequest;
 import com.meta.instagram.reel.dto.ReelResponse;
 import com.meta.instagram.reel.dto.UpdateReelRequest;
+import com.meta.instagram.reel.like.LikeRequest;
+import com.meta.instagram.reel.like.ReelLikeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +16,11 @@ import java.util.List;
 @RequestMapping("/reel")
 public class ReelController {
     private ReelService reelService;
+    private ReelLikeService reelLikeService;
 
-    public  ReelController(ReelService reelService){
+    public  ReelController(ReelService reelService, ReelLikeService reelLikeService){
         this.reelService = reelService;
+        this.reelLikeService = reelLikeService;
     }
 
     @PostMapping("/add")
@@ -47,5 +51,16 @@ public class ReelController {
     public ResponseEntity<ReelResponse> delete(@Valid @PathVariable long id){
         ReelResponse reelResponse = reelService.deleteReel(id);
         return ResponseEntity.status(HttpStatus.OK).body(reelResponse);
+    }
+
+    @PostMapping("/like")
+    ResponseEntity<Void> increment(@RequestBody LikeRequest request){
+        reelLikeService.IncrementLikesCount(request);
+        return ResponseEntity.ok().build();
+    }
+    @PostMapping("/unlike")
+    ResponseEntity<Void> decrement(@RequestBody LikeRequest request){
+        reelLikeService.DecrementLikesCount(request);
+        return ResponseEntity.ok().build();
     }
 }

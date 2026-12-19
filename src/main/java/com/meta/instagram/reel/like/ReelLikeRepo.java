@@ -2,6 +2,7 @@ package com.meta.instagram.reel.like;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-interface ReelLikeRepo extends JpaRepository<ReelLike, Long> {
-    boolean existsByReel_idANDUser_id(Long reelId, Long userId);
+public interface ReelLikeRepo extends JpaRepository<ReelLike, Long> {
+
+    boolean existsByReel_reelIdAndUser_userId(Long reelId, Long userId);
 }
